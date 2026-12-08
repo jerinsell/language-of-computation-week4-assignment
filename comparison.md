@@ -26,4 +26,4 @@ None. Every book is in both databases, and every one of the 23 columns has the s
 
 ## Why our data differs
 
-*(To be written by me, in my own words.)*
+my data is unique in that my partner was claude.  the idea of comparing my data to my partner's is kind of lost here since claude was working off of the same data.  both scripts ran off of the same two files. i do feel like i'm understanding the concept and how we got here though.
