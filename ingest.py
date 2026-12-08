@@ -7,7 +7,7 @@ books.db and ingestion-log.json are created next to this script. Every run check
 every row, never creates duplicates, and appends one entry to ingestion-log.json.
 No AI and no internet: the same file always gives the same result.
 
-Rule numbers in comments (R1-R15, Q1-Q18) refer to rules.md.
+Rule numbers in comments (R1-R15, Q1-Q18, A1-A5) refer to rules.md.
 """
 import csv
 import json
@@ -57,6 +57,8 @@ WHAT_TO_DO = {
     "no_isbn_no_book_id": "Ask the supplier for an ISBN or a book_id for this book.",
     "negative_count": "Ask the supplier for the correct counts.",
     "ratings_dont_add_up": "Ask the supplier for the correct rating counts.",
+    "empty_title": "Ask the supplier for the book's title.",                            # A2
+    "wrong_column_count": "Ask the supplier to resend this line with every column.",    # A3
 }
 
 
@@ -184,13 +186,13 @@ def check_isbns(raw10, raw13, problems, warnings):
             rebuilt = isbn10_to_isbn13(isbn10)
             note = f"isbn13 '{raw13}': scientific notation (damaged), rebuilt from isbn as {rebuilt}"
             stored_as = int(Decimal(damaged13))
-            # What the supplier's software would have stored: 12 significant digits,
+            # A1: what the supplier's software would have stored: 12 significant digits,
             # rounded to the nearest, with an exact 5 going to the even digit.
             kept, dropped = divmod(int(rebuilt), 10)
             if dropped > 5 or (dropped == 5 and kept % 2 == 1):
                 kept += 1
-            if stored_as != kept * 10:
-                note += "; the damaged value did not match the isbn (it may be a different edition)"
+            if stored_as != kept * 10:                                 # Q4
+                note += "; the damaged isbn13 disagreed with the isbn (it may be a different edition)"
             warnings.append(note)
             isbn13 = rebuilt
         elif not isbn13:
@@ -251,6 +253,10 @@ def check_row(row):
         if sum(ratings) != record["work_ratings_count"]:
             problems.append(("ratings_dont_add_up",
                              f"ratings_1-5 add up to {sum(ratings)}, but work_ratings_count is {record['work_ratings_count']}"))
+
+    # A2: an empty title (or only spaces) rejects the row
+    if record["title"] is None or record["title"].strip() == "":
+        problems.append(("empty_title", "title is empty"))
 
     # Q7
     if record["isbn13"] is None and record["book_id"] is None and not any(
@@ -326,11 +332,20 @@ def ingest(csv_path):
     }
     con = open_db()
     with open(csv_path, encoding="utf-8-sig", newline="") as f:
-        for line, row in enumerate(csv.DictReader(f), start=2):        # Q11: header is line 1
+        reader = csv.DictReader(f)
+        for line, row in enumerate(reader, start=2):                   # Q11: header is line 1
             entry["counts"]["read"] += 1
-            record, problems, warnings = check_row(row)
+            if None in row or any(v is None for k, v in row.items() if k is not None):
+                # A3: more or fewer values than the header has columns. The values have
+                # shifted, so none of them can be trusted and nothing else is checked.
+                record, warnings = {"isbn13": None, "book_id": None}, []
+                problems = [("wrong_column_count",
+                             f"wrong number of columns: the header has {len(reader.fieldnames)}, this line has "
+                             f"{sum(1 for k, v in row.items() if k is not None and v is not None) + len(row.get(None) or [])}")]
+            else:
+                record, problems, warnings = check_row(row)
             existing = None
-            if not any(code in ("isbn_mismatch",) for code, _ in problems) and (
+            if not any(code in ("isbn_mismatch", "wrong_column_count") for code, _ in problems) and (
                     record["isbn13"] is not None or record["book_id"] is not None):
                 existing = match(con, record, problems)
             ident = {"line": line, "book_id": (row.get("book_id") or None), "title": (row.get("title") or None)}
