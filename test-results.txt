@@ -1,0 +1,35 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Library/Developer/CommandLineTools/usr/bin/python3
+rootdir: /Users/jeremyinsell/Desktop/grad school/assignments/language-of-computation:week1-assingment/week4-assignment
+collecting ... collected 28 items
+
+test_ingest.py::test_example_01_valid_isbn10_loads_and_isbn13_is_calculated PASSED [  3%]
+test_ingest.py::test_example_02_lost_zero_padded_and_scientific_isbn13_rebuilt PASSED [  7%]
+test_ingest.py::test_example_03_hyphens_removed PASSED                   [ 10%]
+test_ingest.py::test_example_04_spaces_removed PASSED                    [ 14%]
+test_ingest.py::test_example_05_lowercase_x_made_uppercase PASSED        [ 17%]
+test_ingest.py::test_example_06_isbn13_in_isbn_column_moved_and_isbn10_calculated PASSED [ 21%]
+test_ingest.py::test_example_07_979_isbn13_loads_without_isbn10 PASSED   [ 25%]
+test_ingest.py::test_example_08_wrong_check_digit_rejected PASSED        [ 28%]
+test_ingest.py::test_example_09_letter_in_the_middle_rejected PASSED     [ 32%]
+test_ingest.py::test_example_10_eleven_digits_rejected PASSED            [ 35%]
+test_ingest.py::test_example_11_one_digit_off_rejected PASSED            [ 39%]
+test_ingest.py::test_example_12_isbn13_wrong_check_digit_rejected PASSED [ 42%]
+test_ingest.py::test_example_13_isbn10_and_isbn13_different_books_rejected PASSED [ 46%]
+test_ingest.py::test_example_14_damaged_isbn13_nothing_to_rebuild_from PASSED [ 50%]
+test_ingest.py::test_example_15_isbn13_not_an_isbn_dropped_and_rebuilt PASSED [ 53%]
+test_ingest.py::test_example_16_isbn_already_belongs_to_another_book_rejected PASSED [ 57%]
+test_ingest.py::test_example_17_duplicate_row_in_same_file_skipped PASSED [ 60%]
+test_ingest.py::test_example_18_known_book_with_changed_counts_updated PASSED [ 64%]
+test_ingest.py::test_example_19_known_book_with_blank_isbns_skipped_and_keeps_isbn PASSED [ 67%]
+test_ingest.py::test_example_20_scientific_isbn13_that_disagrees_is_rebuilt_with_warning PASSED [ 71%]
+test_ingest.py::test_example_21_two_lost_zeros_padded PASSED             [ 75%]
+test_ingest.py::test_example_22_isbn13_with_978_cut_off_rejected PASSED  [ 78%]
+test_ingest.py::test_example_23_empty_title_rejected PASSED              [ 82%]
+test_ingest.py::test_example_24_wrong_number_of_columns_rejected PASSED  [ 85%]
+test_ingest.py::test_same_file_twice_creates_no_duplicates PASSED        [ 89%]
+test_ingest.py::test_every_run_appends_to_the_log PASSED                 [ 92%]
+test_ingest.py::test_counts_add_up_to_rows_read PASSED                   [ 96%]
+test_ingest.py::test_same_file_on_empty_database_gives_same_database PASSED [100%]
+
+============================== 28 passed in 4.65s ==============================
