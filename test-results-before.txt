@@ -1,0 +1,129 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Library/Developer/CommandLineTools/usr/bin/python3
+rootdir: /Users/jeremyinsell/Desktop/grad school/assignments/language-of-computation:week1-assingment/week4-assignment
+collecting ... collected 28 items
+
+test_ingest.py::test_example_01_valid_isbn10_loads_and_isbn13_is_calculated PASSED [  3%]
+test_ingest.py::test_example_02_lost_zero_padded_and_scientific_isbn13_rebuilt PASSED [  7%]
+test_ingest.py::test_example_03_hyphens_removed PASSED                   [ 10%]
+test_ingest.py::test_example_04_spaces_removed PASSED                    [ 14%]
+test_ingest.py::test_example_05_lowercase_x_made_uppercase PASSED        [ 17%]
+test_ingest.py::test_example_06_isbn13_in_isbn_column_moved_and_isbn10_calculated PASSED [ 21%]
+test_ingest.py::test_example_07_979_isbn13_loads_without_isbn10 PASSED   [ 25%]
+test_ingest.py::test_example_08_wrong_check_digit_rejected PASSED        [ 28%]
+test_ingest.py::test_example_09_letter_in_the_middle_rejected PASSED     [ 32%]
+test_ingest.py::test_example_10_eleven_digits_rejected PASSED            [ 35%]
+test_ingest.py::test_example_11_one_digit_off_rejected PASSED            [ 39%]
+test_ingest.py::test_example_12_isbn13_wrong_check_digit_rejected PASSED [ 42%]
+test_ingest.py::test_example_13_isbn10_and_isbn13_different_books_rejected PASSED [ 46%]
+test_ingest.py::test_example_14_damaged_isbn13_nothing_to_rebuild_from PASSED [ 50%]
+test_ingest.py::test_example_15_isbn13_not_an_isbn_dropped_and_rebuilt PASSED [ 53%]
+test_ingest.py::test_example_16_isbn_already_belongs_to_another_book_rejected PASSED [ 57%]
+test_ingest.py::test_example_17_duplicate_row_in_same_file_skipped PASSED [ 60%]
+test_ingest.py::test_example_18_known_book_with_changed_counts_updated PASSED [ 64%]
+test_ingest.py::test_example_19_known_book_with_blank_isbns_skipped_and_keeps_isbn PASSED [ 67%]
+test_ingest.py::test_example_20_scientific_isbn13_that_disagrees_is_rebuilt_with_warning FAILED [ 71%]
+test_ingest.py::test_example_21_two_lost_zeros_padded PASSED             [ 75%]
+test_ingest.py::test_example_22_isbn13_with_978_cut_off_rejected PASSED  [ 78%]
+test_ingest.py::test_example_23_empty_title_rejected FAILED              [ 82%]
+test_ingest.py::test_example_24_wrong_number_of_columns_rejected FAILED  [ 85%]
+test_ingest.py::test_same_file_twice_creates_no_duplicates PASSED        [ 89%]
+test_ingest.py::test_every_run_appends_to_the_log PASSED                 [ 92%]
+test_ingest.py::test_counts_add_up_to_rows_read PASSED                   [ 96%]
+test_ingest.py::test_same_file_on_empty_database_gives_same_database PASSED [100%]
+
+=================================== FAILURES ===================================
+___ test_example_20_scientific_isbn13_that_disagrees_is_rebuilt_with_warning ___
+
+work = PosixPath('/var/folders/3k/_mn_kkqj6f5d6nf5gfvw119h0000gn/T/ingest-test-d2yfxrf2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x103ef8460>
+
+    def test_example_20_scientific_isbn13_that_disagrees_is_rebuilt_with_warning(work, monkeypatch):
+        run(write_csv(work, [book(5998, "Wanted", isbn="098870742X", isbn13="9.7809887074e+12")]), monkeypatch)
+        assert_loaded(work, 5998, "098870742X", "9780988707429")
+>       assert_warned(work, 5998, containing="disagree")
+
+test_ingest.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+folder = PosixPath('/var/folders/3k/_mn_kkqj6f5d6nf5gfvw119h0000gn/T/ingest-test-d2yfxrf2')
+book_id = 5998, containing = 'disagree'
+
+    def assert_warned(folder, book_id, containing=None):
+        ws = warnings_for(last_run(folder), book_id)
+        assert ws, f"book_id {book_id} should be loaded with a warning"
+        if containing:
+>           assert any(containing in w["warning"].lower() for w in ws), \
+                f"book_id {book_id} should have a warning saying '{containing}'; got {[w['warning'] for w in ws]}"
+E           AssertionError: book_id 5998 should have a warning saying 'disagree'; got ["isbn13 '9.7809887074e+12': scientific notation (damaged), rebuilt from isbn as 9780988707429; the damaged value did not match the isbn (it may be a different edition)"]
+E           assert False
+E            +  where False = any(<generator object assert_warned.<locals>.<genexpr> at 0x103f95190>)
+
+test_ingest.py:163: AssertionError
+----------------------------- Captured stdout call -----------------------------
+input.csv: read 1, loaded 1, updated 0, skipped (already exist) 0, rejected 0
+Warnings: 1.  Counts add up: yes
+Database: test.db   Log: ingestion-log.json
+_____________________ test_example_23_empty_title_rejected _____________________
+
+work = PosixPath('/var/folders/3k/_mn_kkqj6f5d6nf5gfvw119h0000gn/T/ingest-test-zzdyxac5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x103e93730>
+
+    def test_example_23_empty_title_rejected(work, monkeypatch):
+        run(write_csv(work, [book(20023, "", isbn="0306406152")]), monkeypatch)
+>       assert_rejected(work, 20023)
+
+test_ingest.py:324: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+folder = PosixPath('/var/folders/3k/_mn_kkqj6f5d6nf5gfvw119h0000gn/T/ingest-test-zzdyxac5')
+book_id = 20023
+
+    def assert_rejected(folder, book_id):
+>       assert str(book_id) in rejected_ids(last_run(folder)), f"book_id {book_id} should be rejected"
+E       AssertionError: book_id 20023 should be rejected
+E       assert '20023' in set()
+E        +  where '20023' = str(20023)
+E        +  and   set() = rejected_ids({'counts': {'loaded': 1, 'read': 1, 'rejected': 0, 'skipped_already_exists': 0, ...}, 'counts_add_up': True, 'database': 'test.db', 'file': 'input.csv', ...})
+E        +    where {'counts': {'loaded': 1, 'read': 1, 'rejected': 0, 'skipped_already_exists': 0, ...}, 'counts_add_up': True, 'database': 'test.db', 'file': 'input.csv', ...} = last_run(PosixPath('/var/folders/3k/_mn_kkqj6f5d6nf5gfvw119h0000gn/T/ingest-test-zzdyxac5'))
+
+test_ingest.py:155: AssertionError
+----------------------------- Captured stdout call -----------------------------
+input.csv: read 1, loaded 1, updated 0, skipped (already exist) 0, rejected 0
+Warnings: 1.  Counts add up: yes
+Database: test.db   Log: ingestion-log.json
+_______________ test_example_24_wrong_number_of_columns_rejected _______________
+
+work = PosixPath('/var/folders/3k/_mn_kkqj6f5d6nf5gfvw119h0000gn/T/ingest-test-qer9aqwl')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x103e365b0>
+
+    def test_example_24_wrong_number_of_columns_rejected(work, monkeypatch):
+        row = book(20024, "Made Up Twenty-Four", isbn="0306406152")
+        values = [row[c] for c in COLUMNS][:-1]          # 22 values instead of 23
+        run(write_csv(work, [values]), monkeypatch)
+>       assert_rejected(work, 20024)
+
+test_ingest.py:331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+folder = PosixPath('/var/folders/3k/_mn_kkqj6f5d6nf5gfvw119h0000gn/T/ingest-test-qer9aqwl')
+book_id = 20024
+
+    def assert_rejected(folder, book_id):
+>       assert str(book_id) in rejected_ids(last_run(folder)), f"book_id {book_id} should be rejected"
+E       AssertionError: book_id 20024 should be rejected
+E       assert '20024' in set()
+E        +  where '20024' = str(20024)
+E        +  and   set() = rejected_ids({'counts': {'loaded': 1, 'read': 1, 'rejected': 0, 'skipped_already_exists': 0, ...}, 'counts_add_up': True, 'database': 'test.db', 'file': 'input.csv', ...})
+E        +    where {'counts': {'loaded': 1, 'read': 1, 'rejected': 0, 'skipped_already_exists': 0, ...}, 'counts_add_up': True, 'database': 'test.db', 'file': 'input.csv', ...} = last_run(PosixPath('/var/folders/3k/_mn_kkqj6f5d6nf5gfvw119h0000gn/T/ingest-test-qer9aqwl'))
+
+test_ingest.py:155: AssertionError
+----------------------------- Captured stdout call -----------------------------
+input.csv: read 1, loaded 1, updated 0, skipped (already exist) 0, rejected 0
+Warnings: 1.  Counts add up: yes
+Database: test.db   Log: ingestion-log.json
+=========================== short test summary info ============================
+FAILED test_ingest.py::test_example_20_scientific_isbn13_that_disagrees_is_rebuilt_with_warning
+FAILED test_ingest.py::test_example_23_empty_title_rejected - AssertionError:...
+FAILED test_ingest.py::test_example_24_wrong_number_of_columns_rejected - Ass...
+========================= 3 failed, 25 passed in 4.57s =========================
